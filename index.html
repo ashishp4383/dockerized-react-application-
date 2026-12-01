@@ -1,0 +1,730 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AVI Technology | DevOps Management</title>
+
+<style>
+:root {
+ --bg:#080e1c;
+ --panel:#111d31;
+ --panel2:#192941;
+ --border:#2a3b55;
+ --text:#e5edf8;
+ --muted:#94a3b8;
+ --blue:#38bdf8;
+ --green:#4ade80;
+ --yellow:#facc15;
+ --red:#fb7185;
+ --purple:#a78bfa;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Segoe UI,Arial,sans-serif}
+body{background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0}
+.sidebar{
+ position:fixed;left:0;top:0;width:250px;height:100vh;
+ background:#101a2b;border-right:1px solid var(--border);
+ padding:24px 16px;overflow-y:auto;z-index:5
+}
+.brand{font-size:22px;font-weight:800;color:var(--blue)}
+.brand small{display:block;font-size:10px;letter-spacing:2px;color:var(--muted);margin-top:6px}
+.userbox{background:var(--panel2);padding:14px;border-radius:12px;margin:28px 0}
+.avatar{display:inline-grid;place-items:center;background:linear-gradient(135deg,#0284c7,#7c3aed);width:38px;height:38px;border-radius:50%;font-weight:bold;margin-right:8px}
+.menu-title{font-size:10px;color:#64748b;letter-spacing:2px;margin:22px 10px 9px}
+.nav{
+ display:block;width:100%;text-align:left;padding:12px;
+ margin:4px 0;border-radius:8px;color:#cbd5e1;
+ background:transparent;text-decoration:none;font-size:13px
+}
+.nav:hover,.nav.active{background:#1e3658;color:var(--blue)}
+.main{margin-left:250px;padding:26px;min-height:100vh}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:25px}
+.topbar h1{font-size:25px}
+.muted{color:var(--muted);font-size:12px;margin-top:6px}
+.profile{padding:11px 15px;background:var(--panel);border:1px solid var(--border);border-radius:9px;font-size:13px}
+.page{display:none}
+.page.active{display:block}
+.hero{
+ padding:30px;border-radius:16px;
+ background:linear-gradient(120deg,#12355c,#312e81,#172554);
+ border:1px solid #344c80;margin-bottom:25px
+}
+.hero h2{font-size:27px;margin-bottom:10px}
+.hero p{color:#d1d9e8;line-height:1.7}
+.section-title{font-size:19px;margin:24px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px}
+.card,.box{
+ background:var(--panel);border:1px solid var(--border);
+ padding:20px;border-radius:12px
+}
+.card:hover{border-color:var(--blue)}
+.card label{font-size:12px;color:var(--muted)}
+.number{font-size:30px;font-weight:800;margin-top:12px}
+.blue{color:var(--blue)}.green{color:var(--green)}
+.yellow{color:var(--yellow)}.red{color:var(--red)}
+.purple{color:var(--purple)}
+.env-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
+.env{background:var(--panel);border:1px solid var(--border);padding:19px;border-radius:12px}
+.env h3{font-size:20px;margin-bottom:12px}
+.env p{font-size:12px;color:var(--muted);margin:10px 0}
+.status{display:inline-block;padding:6px 10px;border-radius:30px;font-size:10px;font-weight:bold}
+.online{background:#123b2a;color:var(--green)}
+.warning{background:#493713;color:var(--yellow)}
+.offline{background:#4b1e2a;color:var(--red)}
+.btn{
+ padding:10px 15px;border-radius:7px;background:#0284c7;
+ color:white;font-weight:600;font-size:12px
+}
+.btn:hover{background:#0369a1}
+.btn.secondary{background:#263851}
+.btn.danger{background:#991b1b}
+.btn.success{background:#166534}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+input,select,textarea{
+ background:#0d192b;color:var(--text);border:1px solid #34445e;
+ border-radius:7px;padding:11px;width:100%;outline:none
+}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+.toolbar input,.toolbar select{width:auto;min-width:150px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}
+.field.full{grid-column:1/-1}
+.table-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--border);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:14px;text-align:left;border-bottom:1px solid var(--border);font-size:12px}
+th{color:var(--blue);background:#16243a}
+td{color:#cbd5e1}
+.empty{text-align:center;color:var(--muted);padding:30px}
+.pipeline{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:20px}
+.stage{flex:1;min-width:100px;background:#1b3456;padding:17px 8px;text-align:center;border-radius:9px}
+.stage strong{color:var(--blue)}
+.stage small{display:block;color:var(--green);margin-top:8px}
+.arrow{color:var(--blue)}
+.progress{height:8px;background:#26364b;border-radius:10px;overflow:hidden;margin:15px 0}
+.progress div{height:100%;width:0;background:linear-gradient(90deg,#0284c7,#a78bfa);transition:width .4s}
+.notice{background:#172a43;padding:13px;border-radius:8px;color:#bae6fd;font-size:12px;margin:15px 0}
+.footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
+.toast{
+ position:fixed;right:20px;bottom:20px;background:#14532d;
+ color:white;padding:14px 20px;border-radius:9px;
+ display:none;z-index:20;box-shadow:0 8px 25px #0006
+}
+@media(max-width:800px){
+ .sidebar{position:relative;width:100%;height:auto}
+ .main{margin-left:0;padding:16px}
+ .form-grid{grid-template-columns:1fr}
+ .hero h2{font-size:22px}
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+ <div class="brand">⚡ AVI TECHNOLOGY
+  <small>DEVOPS MANAGEMENT PORTAL</small>
+ </div>
+
+ <div class="userbox">
+  <span class="avatar">AK</span>
+  <span>Ashish Kumar
+   <small style="display:block;color:#94a3b8;margin-top:4px">Entry-Level DevOps Engineer</small>
+  </span>
+ </div>
+
+ <div class="menu-title">MAIN MENU</div>
+ <button class="nav active" data-page="dashboard">▦ Dashboard</button>
+
+ <div class="menu-title">ENVIRONMENTS</div>
+ <button class="nav" data-page="environments">▣ All Environments</button>
+ <button class="nav" data-env="DEV">🟢 DEV</button>
+ <button class="nav" data-env="STG">🔵 STG</button>
+ <button class="nav" data-env="TEST">🧪 TEST</button>
+ <button class="nav" data-env="QA">🛡 QA</button>
+ <button class="nav" data-env="PRD">🚀 PRD</button>
+
+ <div class="menu-title">OPERATIONS</div>
+ <button class="nav" data-page="deployments">🚀 Deployments</button>
+ <button class="nav" data-page="pipeline">⚙ CI/CD Pipeline</button>
+ <button class="nav" data-page="history">📜 History</button>
+ <button class="nav" data-page="tools">🛠 Technology Stack</button>
+ <button class="nav" data-page="settings">⚙ Settings & Backup</button>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+ <div>
+  <h1 id="pageTitle">DevOps Dashboard</h1>
+  <p class="muted">AVI Technology / Operations Center</p>
+ </div>
+ <div class="profile">👨‍💻 Ashish Kumar</div>
+</header>
+
+<!-- DASHBOARD -->
+
+<section class="page active" id="dashboard">
+
+ <div class="hero">
+  <h2>Welcome, Ashish Kumar 👋</h2>
+  <p>AVI Technology DevOps Environment Management Portal.
+  Manage development, staging, testing, QA and production environments
+  from one central dashboard.</p>
+ </div>
+
+ <h2 class="section-title">Infrastructure Overview</h2>
+ <div class="grid">
+  <div class="card"><label>Total Environments</label><div class="number blue" id="totalEnv">5</div></div>
+  <div class="card"><label>Online Environments</label><div class="number green" id="onlineEnv">5</div></div>
+  <div class="card"><label>Total Deployments</label><div class="number purple" id="totalDeploy">0</div></div>
+  <div class="card"><label>Failed Deployments</label><div class="number red" id="failedDeploy">0</div></div>
+ </div>
+
+ <h2 class="section-title">Environment Status</h2>
+ <div class="env-grid" id="dashboardEnvs"></div>
+
+ <h2 class="section-title">Latest Deployment Activity</h2>
+ <div class="table-wrap">
+  <table>
+   <thead><tr><th>Application</th><th>Environment</th><th>Version</th><th>Status</th><th>Date</th></tr></thead>
+   <tbody id="dashboardHistory"></tbody>
+  </table>
+ </div>
+</section>
+
+<!-- ENVIRONMENTS -->
+
+<section class="page" id="environments">
+ <h2 class="section-title">Environment Management</h2>
+ <div class="notice">Select Edit to change server details or environment status. Changes are saved in your browser.</div>
+ <div class="env-grid" id="environmentList"></div>
+</section>
+
+<!-- DEPLOYMENTS -->
+
+<section class="page" id="deployments">
+ <h2 class="section-title">Create New Deployment</h2>
+ <div class="box">
+  <form id="deploymentForm">
+   <div class="form-grid">
+    <div class="field">
+     <label>Application Name</label>
+     <input name="app" required placeholder="React Application">
+    </div>
+    <div class="field">
+     <label>Target Environment</label>
+     <select name="env" required>
+      <option>DEV</option><option>STG</option>
+      <option>TEST</option><option>QA</option><option>PRD</option>
+     </select>
+    </div>
+    <div class="field">
+     <label>Application Version</label>
+     <input name="version" required placeholder="v1.0.0">
+    </div>
+    <div class="field">
+     <label>Deployment Status</label>
+     <select name="status">
+      <option>SUCCESS</option><option>FAILED</option><option>PENDING</option>
+     </select>
+    </div>
+    <div class="field full">
+     <label>Deployment Notes</label>
+     <textarea name="notes" rows="3" placeholder="Enter deployment details"></textarea>
+    </div>
+   </div>
+   <div class="actions">
+    <button class="btn" type="submit">+ Create Deployment</button>
+    <button class="btn secondary" type="reset">Clear Form</button>
+   </div>
+  </form>
+ </div>
+
+ <h2 class="section-title">Deployment Records</h2>
+ <div class="toolbar">
+  <input id="deploymentSearch" placeholder="Search application...">
+  <select id="deploymentFilter">
+   <option value="">All Environments</option>
+   <option>DEV</option><option>STG</option><option>TEST</option><option>QA</option><option>PRD</option>
+  </select>
+ </div>
+ <div class="table-wrap">
+  <table>
+   <thead><tr><th>Application</th><th>Environment</th><th>Version</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+   <tbody id="deploymentRows"></tbody>
+  </table>
+ </div>
+</section>
+
+<!-- PIPELINE -->
+
+<section class="page" id="pipeline">
+ <h2 class="section-title">CI/CD Pipeline Management</h2>
+ <div class="box">
+  <div class="form-grid">
+   <div class="field">
+    <label>Application</label>
+    <input id="pipelineApp" value="React Application">
+   </div>
+   <div class="field">
+    <label>Target Environment</label>
+    <select id="pipelineEnv">
+     <option>DEV</option><option>STG</option><option>TEST</option><option>QA</option><option>PRD</option>
+    </select>
+   </div>
+  </div>
+  <div class="pipeline" id="pipelineStages">
+   <div class="stage"><strong>GIT</strong><small>Waiting</small></div>
+   <span class="arrow">➜</span>
+   <div class="stage"><strong>BUILD</strong><small>Waiting</small></div>
+   <span class="arrow">➜</span>
+   <div class="stage"><strong>TEST</strong><small>Waiting</small></div>
+   <span class="arrow">➜</span>
+   <div class="stage"><strong>DOCKER</strong><small>Waiting</small></div>
+   <span class="arrow">➜</span>
+   <div class="stage"><strong>DEPLOY</strong><small>Waiting</small></div>
+  </div>
+  <div class="progress"><div id="progressBar"></div></div>
+  <p class="muted" id="pipelineMessage">Pipeline is ready to run.</p>
+  <div class="actions">
+   <button class="btn" id="runPipeline">▶ Run Pipeline</button>
+   <button class="btn secondary" id="resetPipeline">Reset</button>
+  </div>
+ </div>
+ <div class="notice">Demo simulation only. Actual GitHub Actions, Docker and Kubernetes jobs must be connected separately.</div>
+</section>
+
+<!-- HISTORY -->
+
+<section class="page" id="history">
+ <h2 class="section-title">Deployment History</h2>
+ <div class="toolbar">
+  <input id="historySearch" placeholder="Search history...">
+  <button class="btn secondary" id="exportHistory">Export CSV</button>
+ </div>
+ <div class="table-wrap">
+  <table>
+   <thead><tr><th>Application</th><th>Environment</th><th>Version</th><th>Status</th><th>Date</th><th>Notes</th></tr></thead>
+   <tbody id="historyRows"></tbody>
+  </table>
+ </div>
+</section>
+
+<!-- TOOLS -->
+
+<section class="page" id="tools">
+ <h2 class="section-title">DevOps Technology Stack</h2>
+ <div class="grid" id="toolList"></div>
+ <div class="box" style="margin-top:20px">
+  <h3>Add Technology</h3>
+  <div class="toolbar" style="margin-top:15px">
+   <input id="newTool" placeholder="Enter technology name">
+   <button class="btn" id="addTool">+ Add Tool</button>
+  </div>
+ </div>
+</section>
+
+<!-- SETTINGS -->
+
+<section class="page" id="settings">
+ <h2 class="section-title">Portal Settings & Data Management</h2>
+ <div class="box">
+  <h3>Engineer Profile</h3>
+  <div class="form-grid" style="margin-top:18px">
+   <div class="field">
+    <label>Engineer Name</label>
+    <input id="settingName" value="Ashish Kumar">
+   </div>
+   <div class="field">
+    <label>Company / Project Name</label>
+    <input id="settingCompany" value="AVI Technology">
+   </div>
+  </div>
+  <div class="actions">
+   <button class="btn" id="saveSettings">Save Settings</button>
+  </div>
+ </div>
+
+ <div class="box" style="margin-top:18px">
+  <h3>Backup & Restore</h3>
+  <p class="muted">Download your portal data or restore a previous JSON backup.</p>
+  <div class="actions">
+   <button class="btn" id="backup">⬇ Download Backup</button>
+   <label class="btn secondary">
+    Upload Backup
+    <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+   </label>
+  </div>
+ </div>
+
+ <div class="box" style="margin-top:18px">
+  <h3>Reset Demo Data</h3>
+  <p class="muted">Restore all environments, deployments and tools to their original demo values.</p>
+  <div class="actions">
+   <button class="btn danger" id="resetData">Reset All Data</button>
+  </div>
+ </div>
+</section>
+
+<footer class="footer">
+ <h3 style="color:var(--blue)">AVI TECHNOLOGY</h3>
+ <p style="margin-top:8px">DevOps Environment Management Portal</p>
+ <p style="margin-top:8px">Designed & Managed by Ashish Kumar</p>
+ <p style="margin-top:8px">© 2026 | DevOps Portfolio Demonstration</p>
+</footer>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const defaults = {
+ name:"Ashish Kumar",
+ company:"AVI Technology",
+ environments:[
+  {name:"DEV",server:"dev-server-01",branch:"develop",version:"v1.0.0",status:"ONLINE"},
+  {name:"STG",server:"stg-server-01",branch:"staging",version:"v1.0.0",status:"ONLINE"},
+  {name:"TEST",server:"test-server-01",branch:"test",version:"v1.0.0",status:"ONLINE"},
+  {name:"QA",server:"qa-server-01",branch:"qa",version:"v1.0.0",status:"MAINTENANCE"},
+  {name:"PRD",server:"prod-server-01",branch:"main",version:"v1.0.0",status:"ONLINE"}
+ ],
+ deployments:[],
+ tools:["Linux","Docker","Kubernetes","Git","GitHub","GitHub Actions","AWS","Nginx","YAML"]
+};
+
+function clone(obj){return JSON.parse(JSON.stringify(obj));}
+
+function loadData(){
+ try {
+  const saved=localStorage.getItem("aviDevOpsData");
+  return saved ? {...clone(defaults),...JSON.parse(saved)} : clone(defaults);
+ } catch(e){return clone(defaults);}
+}
+
+let data=loadData();
+let pipelineRunning=false;
+
+function save(){
+ localStorage.setItem("aviDevOpsData",JSON.stringify(data));
+ render();
+}
+
+function toast(message){
+ const el=$("toast");
+ el.textContent=message;
+ el.style.display="block";
+ setTimeout(()=>el.style.display="none",2500);
+}
+
+function statusClass(status){
+ if(status==="ONLINE" || status==="SUCCESS")return "online";
+ if(status==="MAINTENANCE" || status==="PENDING")return "warning";
+ return "offline";
+}
+
+function renderEnvironmentCard(e){
+ return `
+ <div class="env">
+  <h3>${e.name}</h3>
+  <span class="status ${statusClass(e.status)}">${e.status}</span>
+  <p>Server: ${escapeHTML(e.server)}</p>
+  <p>Branch: ${escapeHTML(e.branch)}</p>
+  <p>Version: ${escapeHTML(e.version)}</p>
+  <div class="actions">
+   <button class="btn secondary" onclick="editEnvironment('${e.name}')">Edit</button>
+  </div>
+ </div>`;
+}
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function render(){
+ $("totalEnv").textContent=data.environments.length;
+ $("onlineEnv").textContent=data.environments.filter(e=>e.status==="ONLINE").length;
+ $("totalDeploy").textContent=data.deployments.length;
+ $("failedDeploy").textContent=data.deployments.filter(d=>d.status==="FAILED").length;
+
+ $("dashboardEnvs").innerHTML=data.environments.map(renderEnvironmentCard).join("");
+ $("environmentList").innerHTML=data.environments.map(renderEnvironmentCard).join("");
+
+ const recent=data.deployments.slice().reverse().slice(0,5);
+ $("dashboardHistory").innerHTML=recent.length ? recent.map(d=>`
+ <tr><td>${escapeHTML(d.app)}</td><td>${escapeHTML(d.env)}</td>
+ <td>${escapeHTML(d.version)}</td><td>${escapeHTML(d.status)}</td>
+ <td>${escapeHTML(d.date)}</td></tr>`).join("") :
+ '<tr><td colspan="5" class="empty">No deployment records yet.</td></tr>';
+
+ renderDeployments();
+ renderHistory();
+ renderTools();
+ $("settingName").value=data.name;
+ $("settingCompany").value=data.company;
+}
+
+function editEnvironment(name){
+ const e=data.environments.find(x=>x.name===name);
+ if(!e)return;
+ const server=prompt("Server name:",e.server);
+ if(server===null)return;
+ const branch=prompt("Git branch:",e.branch);
+ if(branch===null)return;
+ const version=prompt("Application version:",e.version);
+ if(version===null)return;
+ const status=prompt("Status: ONLINE, MAINTENANCE, OFFLINE",e.status);
+ if(status===null)return;
+ const allowed=["ONLINE","MAINTENANCE","OFFLINE"];
+ if(!allowed.includes(status.trim().toUpperCase())){
+  toast("Invalid status");
+  return;
+ }
+ Object.assign(e,{
+  server:server.trim()||e.server,
+  branch:branch.trim()||e.branch,
+  version:version.trim()||e.version,
+  status:status.trim().toUpperCase()
+ });
+ save();
+ toast(name+" updated successfully");
+}
+
+function renderDeployments(){
+ const q=$("deploymentSearch").value.toLowerCase();
+ const filter=$("deploymentFilter").value;
+ const rows=data.deployments.filter(d=>
+  (d.app+" "+d.version).toLowerCase().includes(q) &&
+  (!filter||d.env===filter)
+ );
+ $("deploymentRows").innerHTML=rows.length?rows.map(d=>`
+ <tr>
+  <td>${escapeHTML(d.app)}</td><td>${escapeHTML(d.env)}</td>
+  <td>${escapeHTML(d.version)}</td><td>${escapeHTML(d.status)}</td>
+  <td>${escapeHTML(d.date)}</td>
+  <td><button class="btn danger" onclick="deleteDeployment('${d.id}')">Delete</button></td>
+ </tr>`).join(""):'<tr><td colspan="6" class="empty">No deployments found.</td></tr>';
+}
+
+function renderHistory(){
+ const q=$("historySearch").value.toLowerCase();
+ const rows=data.deployments.filter(d=>
+  (d.app+" "+d.env+" "+d.version+" "+d.status).toLowerCase().includes(q)
+ );
+ $("historyRows").innerHTML=rows.length?rows.slice().reverse().map(d=>`
+ <tr>
+ <td>${escapeHTML(d.app)}</td><td>${escapeHTML(d.env)}</td>
+ <td>${escapeHTML(d.version)}</td><td>${escapeHTML(d.status)}</td>
+ <td>${escapeHTML(d.date)}</td><td>${escapeHTML(d.notes)}</td>
+ </tr>`).join(""):'<tr><td colspan="6" class="empty">No history available.</td></tr>';
+}
+
+function renderTools(){
+ $("toolList").innerHTML=data.tools.map((t,i)=>`
+ <div class="card">
+  <div class="blue">⚙ TECHNOLOGY</div>
+  <div style="margin-top:12px;font-weight:bold">${escapeHTML(t)}</div>
+  <div class="actions"><button class="btn danger" onclick="deleteTool(${i})">Remove</button></div>
+ </div>`).join("");
+}
+
+function deleteDeployment(id){
+ if(!confirm("Delete this deployment record?"))return;
+ data.deployments=data.deployments.filter(d=>d.id!==id);
+ save();toast("Deployment deleted");
+}
+
+function deleteTool(index){
+ if(!confirm("Remove this technology?"))return;
+ data.tools.splice(index,1);
+ save();toast("Technology removed");
+}
+
+// Navigation
+document.querySelectorAll(".nav").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  const env=btn.dataset.env;
+  if(env){
+   showPage("environments",btn);
+   const e=data.environments.find(x=>x.name===env);
+   if(e)toast(env+" environment selected");
+   return;
+  }
+  showPage(btn.dataset.page,btn);
+ });
+});
+
+function showPage(id,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));
+ btn.classList.add("active");
+ const names={
+  dashboard:"DevOps Dashboard",environments:"Environment Management",
+  deployments:"Deployment Manager",pipeline:"CI/CD Pipeline",
+  history:"Deployment History",tools:"Technology Stack",
+  settings:"Settings & Backup"
+ };
+ $("pageTitle").textContent=names[id]||id;
+}
+
+// Deployment creation
+$("deploymentForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const f=new FormData(e.target);
+ const record={
+  id:crypto.randomUUID(),
+  app:f.get("app").trim(),
+  env:f.get("env"),
+  version:f.get("version").trim(),
+  status:f.get("status"),
+  notes:f.get("notes").trim(),
+  date:new Date().toLocaleString()
+ };
+ data.deployments.push(record);
+ const environment=data.environments.find(x=>x.name===record.env);
+ if(environment && record.status==="SUCCESS")environment.version=record.version;
+ save();
+ e.target.reset();
+ toast("Deployment record created");
+});
+
+$("deploymentSearch").addEventListener("input",renderDeployments);
+$("deploymentFilter").addEventListener("change",renderDeployments);
+$("historySearch").addEventListener("input",renderHistory);
+
+// Simulated CI/CD pipeline
+const steps=["GIT","BUILD","TEST","DOCKER","DEPLOY"];
+let pipelineTimer=null;
+
+function resetPipeline(){
+ clearInterval(pipelineTimer);
+ pipelineRunning=false;
+ $("pipelineStages").innerHTML=steps.map((s,i)=>`
+ <div class="stage"><strong>${s}</strong><small>Waiting</small></div>
+ ${i<4?'<span class="arrow">➜</span>':''}`).join("");
+ $("progressBar").style.width="0%";
+ $("pipelineMessage").textContent="Pipeline is ready to run.";
+ $("runPipeline").disabled=false;
+}
+
+$("runPipeline").addEventListener("click",()=>{
+ if(pipelineRunning)return;
+ const app=$("pipelineApp").value.trim();
+ const env=$("pipelineEnv").value;
+ if(!app){toast("Enter application name");return;}
+
+ pipelineRunning=true;
+ $("runPipeline").disabled=true;
+ let step=0;
+
+ const boxes=[...$("pipelineStages").querySelectorAll(".stage")];
+ $("pipelineMessage").textContent="Pipeline started for "+app+" → "+env;
+
+ pipelineTimer=setInterval(()=>{
+  if(step>0)boxes[step-1].querySelector("small").textContent="✔ Complete";
+  if(step<5){
+   boxes[step].querySelector("small").textContent="Running...";
+   $("progressBar").style.width=((step+1)*20)+"%";
+   step++;
+  }else{
+   clearInterval(pipelineTimer);
+   boxes.forEach(b=>b.querySelector("small").textContent="✔ Complete");
+   $("pipelineMessage").textContent="Demo pipeline completed successfully.";
+   pipelineRunning=false;
+   $("runPipeline").disabled=false;
+   data.deployments.push({
+    id:crypto.randomUUID(),app,env,version:"demo-"+Date.now(),
+    status:"SUCCESS",notes:"Simulated CI/CD pipeline",
+    date:new Date().toLocaleString()
+   });
+   const target=data.environments.find(x=>x.name===env);
+   if(target)target.version="demo-"+Date.now();
+   save();
+   toast("Demo pipeline completed");
+  }
+ },900);
+});
+
+$("resetPipeline").addEventListener("click",resetPipeline);
+
+// Technology stack
+$("addTool").addEventListener("click",()=>{
+ const value=$("newTool").value.trim();
+ if(!value){toast("Enter a technology name");return;}
+ if(data.tools.some(t=>t.toLowerCase()===value.toLowerCase())){
+  toast("Technology already exists");return;
+ }
+ data.tools.push(value);
+ $("newTool").value="";
+ save();toast("Technology added");
+});
+
+// Settings
+$("saveSettings").addEventListener("click",()=>{
+ data.name=$("settingName").value.trim()||"Ashish Kumar";
+ data.company=$("settingCompany").value.trim()||"AVI Technology";
+ save();toast("Settings saved");
+});
+
+// Backup
+$("backup").addEventListener("click",()=>{
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="avi-devops-backup.json";a.click();
+ URL.revokeObjectURL(url);
+});
+
+$("restoreFile").addEventListener("change",async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ try{
+  const imported=JSON.parse(await file.text());
+  if(!Array.isArray(imported.environments) ||
+     !Array.isArray(imported.deployments) ||
+     !Array.isArray(imported.tools) ||
+     !imported.environments.every(x=>["DEV","STG","TEST","QA","PRD"].includes(x.name))){
+   throw new Error("Invalid backup structure");
+  }
+  if(!confirm("Replace current portal data with this backup?"))return;
+  data={...clone(defaults),...imported};
+  save();toast("Backup restored");
+ }catch(err){toast("Invalid backup file");}
+ finally{e.target.value="";}
+});
+
+// CSV export
+$("exportHistory").addEventListener("click",()=>{
+ const rows=[
+  ["Application","Environment","Version","Status","Date","Notes"],
+  ...data.deployments.map(d=>[d.app,d.env,d.version,d.status,d.date,d.notes])
+ ];
+ const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+ const blob=new Blob([csv],{type:"text/csv"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="deployment-history.csv";a.click();
+ URL.revokeObjectURL(url);
+});
+
+// Reset
+$("resetData").addEventListener("click",()=>{
+ if(!confirm("Are you sure? This will permanently reset saved demo data."))return;
+ data=clone(defaults);
+ resetPipeline();
+ save();toast("Demo data reset");
+});
+
+render();
+</script>
+
+</body>
+</html>
